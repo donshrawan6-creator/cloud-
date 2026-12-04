@@ -1,0 +1,325 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudAI - GPU Node Rental & AI Compute Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0f172a;
+      margin: 0;
+      padding: 0;
+    }
+    .gradient-header {
+      background: linear-gradient(135deg, #b91c1c 0%, #ea580c 100%);
+    }
+    .gradient-btn {
+      background: linear-gradient(90deg, #ef4444 0%, #f97316 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .live-dot {
+      animation: pulseDot 1.6s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Top Security Status Bar (Admin button hidden from normal users) -->
+  <div class="sticky top-0 z-50 bg-slate-950 text-white border-b border-slate-800 px-3 py-2 flex items-center justify-between text-xs shadow-md">
+    <div id="secret-admin-trigger" onclick="handleSecretTap()" class="flex items-center gap-2 font-bold text-orange-400 cursor-pointer select-none">
+      <i class="fa-solid fa-brain"></i>
+      <span>CloudAI Compute Network</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold bg-slate-900 px-2.5 py-1 rounded-full border border-slate-800">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span> SSL Secured
+      </span>
+      <button id="btn-back-to-user" onclick="switchMode('user')" class="hidden px-3 py-1 rounded-md font-semibold transition bg-slate-800 hover:bg-slate-700 text-white">
+        <i class="fa-solid fa-arrow-left mr-1"></i> Exit Admin
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl border border-slate-700 items-center gap-2">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-msg">Notification</span>
+  </div>
+
+  <!-- ==================== USER APP CONTAINER ==================== -->
+  <div id="user-app-wrapper" class="min-h-[calc(100vh-44px)] flex justify-center bg-slate-900 py-0 sm:py-4">
+    <div class="w-full max-w-[430px] bg-slate-100 sm:rounded-[32px] sm:border-[6px] sm:border-slate-800 shadow-2xl overflow-hidden flex flex-col relative min-h-[780px]">
+
+      <!-- AUTH VIEW (LOGIN / REGISTER) -->
+      <div id="view-auth" class="flex-1 flex flex-col bg-white">
+        <div class="gradient-header h-56 relative flex flex-col items-center justify-center text-white px-6 overflow-hidden">
+          <!-- Decorative Neural Network SVG -->
+          <svg class="absolute inset-0 w-full h-full opacity-15 pointer-events-none" viewBox="0 0 400 220" fill="none">
+            <circle cx="60" cy="50" r="28" stroke="white" stroke-width="2" />
+            <circle cx="340" cy="160" r="42" stroke="white" stroke-width="2" />
+            <line x1="60" y1="50" x2="200" y2="110" stroke="white" stroke-width="1.5" stroke-dasharray="4 4" />
+            <line x1="340" y1="160" x2="200" y2="110" stroke="white" stroke-width="1.5" stroke-dasharray="4 4" />
+          </svg>
+
+          <div class="w-16 h-16 bg-white rounded-2xl shadow-lg flex flex-col items-center justify-center mb-2 relative z-10">
+            <span class="text-red-600 font-black text-lg tracking-tighter leading-none">CloudAI</span>
+            <span class="text-[8px] font-extrabold text-orange-500 uppercase tracking-widest mt-0.5">AI Compute</span>
+          </div>
+          <h1 class="text-xl font-extrabold tracking-tight relative z-10">CloudAI GPU Network</h1>
+          <p class="text-xs text-orange-100 mt-0.5 relative z-10">Decentralized LLM & AI Training Compute</p>
+        </div>
+
+        <div class="bg-white -mt-8 rounded-t-[28px] px-6 pt-7 pb-6 flex-1 flex flex-col justify-between shadow-inner relative z-20">
+          <div>
+            <h2 id="auth-title" class="text-2xl font-extrabold text-slate-900">LOG IN</h2>
+            <p id="auth-subtitle" class="text-xs text-slate-500 mt-1">Welcome back, sign in to deploy AI GPU nodes and earn hourly compute yields</p>
+
+            <!-- Login Form -->
+            <form id="form-login" onsubmit="handleLogin(event)" class="mt-6 space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Phone / Email</label>
+                <div class="relative flex items-center">
+                  <i class="fa-solid fa-mobile-screen-button absolute left-3.5 text-orange-500 text-sm"></i>
+                  <input id="login-phone" type="text" value="03319587136" required
+                    class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:border-orange-500"
+                    placeholder="Enter phone or email" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+                <div class="relative flex items-center">
+                  <i class="fa-solid fa-key absolute left-3.5 text-orange-500 text-sm"></i>
+                  <input id="login-pass" type="password" value="123456" required
+                    class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:border-orange-500"
+                    placeholder="Enter password" />
+                  <button type="button" onclick="togglePass('login-pass')" class="absolute right-3.5 text-slate-400 hover:text-slate-600 text-xs">
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-xs">
+                <label class="flex items-center gap-2 text-slate-500 cursor-pointer">
+                  <input type="checkbox" checked class="rounded text-orange-500 focus:ring-0" />
+                  <span>Remember Account</span>
+                </label>
+                <button type="button" onclick="fillDemoUser()" class="text-orange-600 font-semibold hover:underline">Fill Demo</button>
+              </div>
+
+              <button type="submit" class="w-full gradient-btn text-white font-bold py-3.5 rounded-full shadow-lg shadow-orange-500/30 text-sm tracking-wide active:scale-[0.99] transition">
+                LOGIN
+              </button>
+
+              <button type="button" onclick="toggleAuthForm('register')" class="w-full bg-white border border-slate-200 text-slate-700 font-bold py-3 rounded-full text-sm hover:bg-slate-50 transition">
+                Register
+              </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="form-register" onsubmit="handleRegister(event)" class="mt-5 space-y-3.5 hidden">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Phone Number / Email</label>
+                <input id="reg-phone" type="text" required placeholder="e.g. 03001234567"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                <input id="reg-pass" type="password" required placeholder="Create password"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Invite Code (Optional)</label>
+                <input id="reg-invite" type="text" value="CLOUDAI88"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500" />
+              </div>
+              <button type="submit" class="w-full gradient-btn text-white font-bold py-3 rounded-full shadow-lg text-sm">
+                CREATE ACCOUNT ($50 COMPUTE CREDIT)
+              </button>
+              <button type="button" onclick="toggleAuthForm('login')" class="w-full bg-slate-100 text-slate-700 font-bold py-2.5 rounded-full text-xs">
+                Back to Login
+              </button>
+            </form>
+          </div>
+
+          <div class="mt-6 pt-3 border-t border-slate-100 text-center text-[11px] text-slate-400">
+            Demo User: <strong class="text-slate-600">03319587136</strong> / <strong class="text-slate-600">123456</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN AUTHENTICATED USER TABS -->
+      <div id="view-main" class="hidden flex-1 flex flex-col pb-16 overflow-y-auto no-scrollbar">
+
+        <!-- TAB 1: HOME -->
+        <div id="tab-home" class="space-y-3">
+          <!-- Top Bar -->
+          <div class="gradient-header text-white px-4 pt-3 pb-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5 bg-black/20 px-2.5 py-1 rounded-full text-xs font-bold">
+                <i class="fa-solid fa-wallet text-amber-300"></i>
+                <span id="home-balance">$280.00</span>
+              </div>
+              <span class="font-extrabold tracking-wider text-base">CloudAI</span>
+              <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center shadow">
+                <span class="text-red-600 font-black text-[10px]">AI</span>
+              </div>
+            </div>
+
+            <!-- Hero Promo Card -->
+            <div class="mt-3 bg-gradient-to-r from-sky-100 via-blue-50 to-indigo-100 rounded-2xl p-3.5 text-slate-800 flex items-center justify-between shadow-md">
+              <div class="max-w-[68%]">
+                <span class="bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">AI Infrastructure</span>
+                <h3 class="font-extrabold text-sm mt-1 text-slate-900 leading-tight">AI GPU Clusters & Cloud Compute</h3>
+                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Automated hourly LLM & AI inference compute rewards</p>
+                <button onclick="switchTab('device')" class="mt-2 bg-slate-900 text-white text-[10px] font-bold px-3.5 py-1.5 rounded-full shadow-sm">
+                  Deploy GPU <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+              </div>
+              <div class="w-16 h-16 rounded-2xl bg-white shadow-inner flex items-center justify-center text-3xl text-orange-500 shrink-0">
+                <i class="fa-solid fa-microchip"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Announcement Ticker -->
+          <div class="mx-3 bg-white rounded-xl px-3 py-2 flex items-center gap-2 shadow-sm border border-slate-100">
+            <i class="fa-solid fa-bullhorn text-orange-500 text-xs"></i>
+            <p id="home-announcement" class="text-[11px] text-slate-600 truncate font-medium">
+              CloudAI H100 Enterprise Pods online! Hourly LLM inference yields settled 24/7.
+            </p>
+          </div>
+
+          <!-- 8 Quick Icons Grid -->
+          <div class="mx-3 bg-white rounded-2xl p-3.5 shadow-sm grid grid-cols-4 gap-y-3.5 gap-x-2 text-center">
+            <button onclick="showToast('AI News: New NVIDIA H100 Tensor Cluster deployed in Singapore!')" class="flex flex-col items-center gap-1">
+              <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-base"><i class="fa-solid fa-newspaper"></i></div>
+              <span class="text-[10px] font-semibold text-slate-700">AI News</span>
+            </button>
+            <button onclick="showToast('CloudAI Tier-4 GPU Data Centers across US, EU & Asia')" class="flex flex-col items-center gap-1">
+              <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-base"><i class="fa-solid fa-server"></i></div>
+              <span class="text-[10px] font-semibold text-slate-700">Data Centers</span>
+            </button>
+            <button onclick="showToast('24/7 CloudAI Node Engineering Support Online')" class="flex flex-col items-center gap-1">
+              <div class="w-10 h-10 rounded-xl bg-cyan-100 text-cyan-600 flex items-center justify-center text-base"><i class="fa-solid fa-headset"></i></div>
+              <span class="text-[10px] font-semibold text-slate-700">Node Support</span>
+            </button>
+            <button onclick="copyInvite()" class="flex flex-col items-center gap-1">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-base"><i class="fa-solid fa-share-nodes"></i></div>
+              <span class="text-[10px] font-semibold text-slate-700">Share</span>
+            </button>
+            <button onclick="openModal('modal-recharge')" class="flex flex-col items-center gap-1">
+              <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-base"><i class="fa-solid fa-circle-plus"></i></div>
+              <span class="text-[10px] font-semibold text-slate-700">Recharge</span>
+            </button>
+            <button onclick="openModal('modal-withdraw')" class="flex flex-col items-center gap-1">
+              <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-base"><i class="fa-solid fa-money-bill-transfer"></i></div>
+              <span class="text-[10px] font-semibold text-slate-700">Withdrawal</span>
+            </button>
+            <button onclick="switchTab('device')" class="flex flex-col items-center gap-1">
+              <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-base"><i class="fa-solid fa-brain"></i></div>
+              <span class="text-[10px] font-semibold text-slate-700">AI Nodes</span>
+            </button>
+            <button onclick="switchTab('task')" class="flex flex-col items-center gap-1">
+              <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-base"><i class="fa-solid fa-grip"></i></div>
+              <span class="text-[10px] font-semibold text-slate-700">More</span>
+            </button>
+          </div>
+
+          <!-- Refer A Friend Banner -->
+          <div onclick="copyInvite()" class="mx-3 cursor-pointer rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 p-3.5 shadow-sm flex items-center justify-between border border-amber-300">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center text-red-600 text-xl shadow">
+                <i class="fa-solid fa-bullhorn -rotate-12"></i>
+              </div>
+              <div>
+                <h4 class="font-black text-slate-900 text-sm tracking-tight">REFER A FRIEND</h4>
+                <p class="text-[11px] font-semibold text-slate-800">Earn 15% Level-1 AI Compute Rebate</p>
+              </div>
+            </div>
+            <span class="bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">INVITE</span>
+          </div>
+
+          <!-- AI Compute Node List Section -->
+          <div class="px-3 pb-4">
+            <div class="flex items-center justify-center gap-2 my-2">
+              <span class="h-[2px] w-6 bg-red-500"></span>
+              <h3 class="text-xs font-extrabold text-red-600 uppercase tracking-wider">AI Compute Node List</h3>
+              <span class="h-[2px] w-6 bg-red-500"></span>
+            </div>
+            <div id="home-device-list" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ACTIVE CLOUD AI COMPUTE NODES -->
+        <div id="tab-device" class="hidden p-4 space-y-4">
+          <div class="gradient-header rounded-2xl p-4 text-white shadow">
+            <div class="flex items-center justify-between">
+              <h2 class="font-extrabold text-base">Active Cloud AI Compute Nodes</h2>
+              <span class="inline-flex items-center gap-1.5 bg-emerald-500/25 border border-emerald-300/40 text-emerald-100 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 live-dot"></span> Compute Active
+              </span>
+            </div>
+            <p class="text-xs text-orange-100 mt-0.5">Collect hourly LLM inference & tensor rewards from deployed GPUs</p>
+            <div class="mt-3 flex items-center justify-between bg-black/20 rounded-xl p-3">
+              <div>
+                <span class="text-[10px] uppercase text-orange-200 block">Unclaimed Compute Yield</span>
+                <span id="unclaimed-yield" class="text-lg font-extrabold">$12.50</span>
+              </div>
+              <button onclick="claimYield()" class="bg-white text-red-600 font-extrabold text-xs px-4 py-2 rounded-full shadow active:scale-95 transition">
+                Claim Compute Yield
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-bold text-slate-500 uppercase">Deployed GPU Clusters</h3>
+            <div id="my-leased-devices" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: TEAM -->
+        <div id="tab-team" class="hidden p-4 space-y-4">
+          <div class="gradient-header rounded-2xl p-4 text-white shadow">
+            <span class="text-[10px] uppercase bg-white/20 px-2 py-0.5 rounded-full font-bold">CloudAI Affiliate Network</span>
+            <h2 class="font-extrabold text-lg mt-1">Invite Code: <span id="user-invite-code">CLOUDAI88</span></h2>
+            <p class="text-xs text-orange-100 mt-0.5">Share your link to build a 3-tier AI compute affiliate network</p>
+            <button onclick="copyInvite()" class="mt-3 w-full bg-white text-red-600 font-bold text-xs py-2.5 rounded-xl shadow">
+              <i class="fa-regular fa-copy mr-1"></i> Copy Referral Link
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-white p-3 rounded-xl shadow-sm">
+              <span class="text-[10px] text-slate-400 font-bold block">Team Size</span>
+              <span class="text-base font-extrabold text-slate-800">14</span>
+            </div>
+            <div class="bg-white p-3 rounded-xl shadow-sm">
+              <span class="text-[10px] text-slate-400 font-bold block">Team Compute</span>
+              <span class="text-base font-extrabold text-emerald-600">$4,280</span>
+            </div>
+            <div class="bg-white p-3 rounded-xl shadow-sm">
+              <span class="text-[10px] text-slate-400 font-bold block">Commission</span>
+              <span class="text-base font-extrabold text-orange-600">$310.50</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+            <h3 class="text-xs font-extrabold text-slate-800 uppercase">3-Tier Affiliate Commission</h3>
+            <div class="flex justify-between items-center text-xs border-b border-slate-100 pb-2">
+              <span class="font-semibold text-slate-600">Level 1 Direct Partne
